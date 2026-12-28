@@ -908,8 +908,12 @@
     }
 
     .todo-item.done {
-      opacity: 0.74;
-      background: rgba(255, 255, 255, 0.56);
+      background: rgba(220, 252, 231, 0.62);
+      border-color: rgba(22, 163, 74, 0.3);
+    }
+
+    .todo-item.done:hover {
+      background: rgba(220, 252, 231, 0.8);
     }
 
     .check-btn {
@@ -936,6 +940,12 @@
       box-shadow: 0 3px 10px rgba(79, 70, 229, 0.35);
     }
 
+    .todo-item.done .check-btn.checked {
+      background: #16a34a;
+      border-color: #16a34a;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.35);
+    }
+
     .check-btn.just-ticked {
       animation: tickBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
@@ -951,20 +961,85 @@
       font-weight: 700;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
-      margin-bottom: 3px;
     }
 
     .todo-title {
       font-size: 0.93rem;
       font-weight: 500;
       word-break: break-word;
+      transition: color 0.2s ease;
     }
 
     .todo-item.done .todo-title {
-      text-decoration: line-through;
+      text-decoration: none;
+      color: #15803d;
+      font-weight: 600;
+    }
+
+    /* Grouped Subject Card inside Today's Study List */
+    .subject-group {
+      background: rgba(255, 255, 255, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .subject-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    .subject-group-count {
+      font-size: 0.74rem;
+      font-weight: 600;
       color: var(--text-muted);
+    }
+
+    .quick-chapter-form {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .quick-chapter-input {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px dashed rgba(79, 70, 229, 0.28);
+      background: rgba(255, 255, 255, 0.68);
+      font-size: 0.83rem;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .quick-chapter-input:focus {
+      border-style: solid;
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .quick-chapter-btn {
+      padding: 6px 11px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .quick-chapter-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
     }
 
     .empty-state {
@@ -2578,7 +2653,7 @@
         renderTodos();
       });
 
-      // Add Todo
+      // Add Todo (keeps Subject filled so you can add multiple chapters without re-typing!)
       document.getElementById('todoForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const subjInput = document.getElementById('todoSubjectInput');
@@ -2594,12 +2669,12 @@
           text,
           done: false
         });
-        subjInput.value = '';
         textInput.value = '';
+        textInput.focus();
         playSoftClick();
         saveState();
         renderTodos();
-        showToast('Task added');
+        showToast(subject ? `${subject}: chapter added` : 'Task added');
       });
 
       function renderTodos() {
@@ -2623,22 +2698,88 @@
           return;
         }
 
-        container.innerHTML = filtered
-          .map((item) => `
-            <div class="todo-item ${item.done ? 'done' : ''}" data-id="${item.id}">
-              <button class="check-btn ${item.done ? 'checked' : ''} ${item.done && item.id === lastTickedTodoId ? 'just-ticked' : ''}" data-action="toggle" type="button" aria-label="Toggle task">
-                ${item.done ? '&#10003;' : ''}
-              </button>
-              <div class="todo-text-wrap">
-                ${item.subject ? `<div class="subject-badge">${escapeHtml(item.subject)}</div>` : ''}
-                <div class="todo-title">${escapeHtml(item.text)}</div>
-              </div>
-              <button class="btn-icon" data-action="edit" type="button" title="Edit task" aria-label="Edit task">&#9998;</button>
-              <button class="btn-icon danger" data-action="delete" type="button" title="Delete task" aria-label="Delete task">&#10005;</button>
+        // Group tasks by Subject (preserving order of first appearance)
+        const groups = [];
+        const groupMap = new Map();
+        filtered.forEach((item) => {
+          const rawSubj = (item.subject || '').trim();
+          const key = rawSubj ? rawSubj.toLowerCase() : '__general__';
+          if (!groupMap.has(key)) {
+            const g = { key, label: rawSubj, items: [] };
+            groupMap.set(key, g);
+            groups.push(g);
+          }
+          groupMap.get(key).items.push(item);
+        });
+
+        const renderRow = (item) => `
+          <div class="todo-item ${item.done ? 'done' : ''}" data-id="${item.id}">
+            <button class="check-btn ${item.done ? 'checked' : ''} ${item.done && item.id === lastTickedTodoId ? 'just-ticked' : ''}" data-action="toggle" type="button" aria-label="Toggle task">
+              ${item.done ? '&#10003;' : ''}
+            </button>
+            <div class="todo-text-wrap">
+              <div class="todo-title">${escapeHtml(item.text)}</div>
             </div>
-          `)
+            <button class="btn-icon" data-action="edit" type="button" title="Edit task" aria-label="Edit task">&#9998;</button>
+            <button class="btn-icon danger" data-action="delete" type="button" title="Delete task" aria-label="Delete task">&#10005;</button>
+          </div>
+        `;
+
+        container.innerHTML = groups
+          .map((g) => {
+            if (!g.label) {
+              return g.items.map(renderRow).join('');
+            }
+            const totalInSubj = list.filter((t) => (t.subject || '').trim().toLowerCase() === g.key).length;
+            const doneInSubj = list.filter((t) => (t.subject || '').trim().toLowerCase() === g.key && t.done).length;
+            return `
+              <div class="subject-group" data-subject="${escapeHtml(g.label)}">
+                <div class="subject-group-head">
+                  <span class="subject-badge">${escapeHtml(g.label)}</span>
+                  <span class="subject-group-count">${doneInSubj}/${totalInSubj} done</span>
+                </div>
+                ${g.items.map(renderRow).join('')}
+                <form class="quick-chapter-form" data-subject="${escapeHtml(g.label)}">
+                  <input class="quick-chapter-input" type="text" placeholder="+ ${escapeHtml(g.label)} ka next chapter likho..." maxlength="140" />
+                  <button class="quick-chapter-btn" type="submit">+ Add</button>
+                </form>
+              </div>
+            `;
+          })
           .join('');
       }
+
+      // Quick-add next chapter directly inside a Subject group
+      document.getElementById('todoList').addEventListener('submit', (e) => {
+        const form = e.target.closest('.quick-chapter-form');
+        if (!form) return;
+        e.preventDefault();
+        const input = form.querySelector('.quick-chapter-input');
+        const text = input.value.trim();
+        const subject = form.dataset.subject || '';
+        if (!text) return;
+
+        if (!state.todos[activeDate]) state.todos[activeDate] = [];
+        state.todos[activeDate].push({
+          id: uid('t'),
+          subject,
+          text,
+          done: false
+        });
+        playSoftClick();
+        saveState();
+        renderTodos();
+        updateMountainAndStats();
+        showToast(`${subject}: chapter added`);
+        // Refocus the same subject's quick-add input for fast multi-chapter entry
+        const nextForm = Array.from(document.querySelectorAll('.quick-chapter-form')).find(
+          (f) => f.dataset.subject === subject
+        );
+        if (nextForm) {
+          const nextInput = nextForm.querySelector('.quick-chapter-input');
+          if (nextInput) nextInput.focus();
+        }
+      });
 
       document.getElementById('todoList').addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-action]');
