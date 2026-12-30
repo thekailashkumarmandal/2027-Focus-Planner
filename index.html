@@ -1132,6 +1132,20 @@
       border-color: rgba(22, 163, 74, 0.25);
     }
 
+    .completed-date-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #166534;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(22, 163, 74, 0.28);
+    }
+
     .swipe-hint-btn {
       width: 28px;
       height: 28px;
@@ -2483,6 +2497,7 @@
               if (req.result && typeof req.result === 'object') {
                 state = { ...createDefaultState(), ...req.result };
                 try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+                carryForwardPendingTodos();
                 renderAll();
               }
             };
@@ -2555,6 +2570,58 @@
           month: 'long',
           year: 'numeric'
         });
+      }
+
+      function formatShortDate(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+        const d = parseISO(iso);
+        return d.toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        });
+      }
+
+      // Automatically carry forward all incomplete chapters from past dates into today
+      function carryForwardPendingTodos() {
+        const today = getTodayISO();
+        let movedCount = 0;
+        const pastDates = Object.keys(state.todos)
+          .filter((d) => d < today && Array.isArray(state.todos[d]) && state.todos[d].length > 0)
+          .sort();
+
+        if (pastDates.length === 0) return 0;
+
+        if (!Array.isArray(state.todos[today])) state.todos[today] = [];
+        const existingIds = new Set(state.todos[today].map((t) => t.id));
+
+        pastDates.forEach((dateKey) => {
+          const list = state.todos[dateKey];
+          const remainingCompleted = [];
+          list.forEach((item) => {
+            if (!item.done) {
+              if (!existingIds.has(item.id)) {
+                item.carriedFrom = item.carriedFrom || dateKey;
+                state.todos[today].push(item);
+                existingIds.add(item.id);
+                movedCount++;
+              }
+            } else {
+              if (!item.completedDate) item.completedDate = dateKey;
+              remainingCompleted.push(item);
+            }
+          });
+          if (remainingCompleted.length > 0) {
+            state.todos[dateKey] = remainingCompleted;
+          } else {
+            delete state.todos[dateKey];
+          }
+        });
+
+        if (movedCount > 0) {
+          saveState();
+        }
+        return movedCount;
       }
 
       function getGreeting() {
@@ -2912,6 +2979,7 @@
                 </button>
                 <div class="todo-text-wrap">
                   <div class="todo-title">${escapeHtml(item.text)}${pgLabel ? `<span class="page-no-badge">Pg. ${escapeHtml(pgLabel)}</span>` : ''}</div>
+                  ${item.done ? `<div class="completed-date-badge">Completed: ${escapeHtml(formatShortDate(item.completedDate || activeDate))}</div>` : ''}
                 </div>
                 <button class="swipe-hint-btn" data-action="slide-toggle" type="button" title="Slide for options" aria-label="Slide for options">&#8249;</button>
               </div>
@@ -3113,6 +3181,11 @@
           closeAllSwipes(null);
           const wasAllDone = list.length > 0 && list.every((t) => t.done);
           item.done = !item.done;
+          if (item.done) {
+            item.completedDate = activeDate;
+          } else {
+            delete item.completedDate;
+          }
           lastTickedTodoId = item.done ? item.id : null;
           saveState();
           renderTodos();
@@ -3800,7 +3873,11 @@
         renderYear();
       }
 
+      const carriedNow = carryForwardPendingTodos();
       renderAll();
+      if (carriedNow > 0) {
+        showToast(`${carriedNow} pending chapter${carriedNow > 1 ? 's' : ''} carried forward`);
+      }
       hydrateFromIDBIfNeeded();
     })();
   </script>
