@@ -490,10 +490,13 @@
       gap: 18px;
     }
 
-    /* Sidebar */
+    /* Sidebar — stretches full height to align top & bottom with main workspace */
     .sidebar {
       width: 242px;
       flex-shrink: 0;
+      align-self: stretch;
+      min-height: calc(100vh - 36px);
+      height: auto;
       background: var(--sidebar-bg);
       backdrop-filter: blur(18px) saturate(160%);
       -webkit-backdrop-filter: blur(18px) saturate(160%);
@@ -503,10 +506,13 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 20px;
       box-shadow: var(--shadow-md);
+    }
+
+    .sidebar-top-sticky {
       position: sticky;
-      top: 18px;
-      height: calc(100vh - 36px);
+      top: 22px;
     }
 
     .brand {
@@ -1306,18 +1312,12 @@
     .climber-bob { animation: climberBob 2.2s ease-in-out infinite; }
     .flag-cloth { transform-box: fill-box; transform-origin: left center; animation: flagWave 2.4s ease-in-out infinite; }
 
-    /* Grids — Symmetric 2x2 equal-height aligned cards (sab cards barabar) */
+    /* Grids — Full-height To-Do List on left, Habits + Mood + Journal stack on right */
     .today-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: 1.18fr 1fr;
       gap: 18px;
       align-items: stretch;
-    }
-
-    .today-grid > .card {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
     }
 
     .todo-main-card {
@@ -1326,14 +1326,20 @@
       height: 100%;
     }
 
-    .mood-card-eq {
-      justify-content: space-between;
+    .todo-scroll-shell {
+      position: relative;
+      flex: 1;
+      min-height: 320px;
     }
 
     .stack {
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 14px;
+    }
+
+    .stack > .card {
+      padding: 18px 20px;
     }
 
     /* Buttons & Inputs */
@@ -1454,9 +1460,8 @@
 
     /* Independent internal scroll strictly for Today's Study & To-Do List */
     #todoList {
-      flex: 1;
-      min-height: 220px;
-      max-height: 340px;
+      position: absolute;
+      inset: 0;
       overflow-y: auto;
       overflow-x: hidden;
       padding-right: 4px;
@@ -1486,8 +1491,7 @@
     }
 
     #habitList {
-      flex: 1;
-      max-height: 340px;
+      max-height: 250px;
       overflow-y: auto;
       padding-right: 4px;
       overscroll-behavior: contain;
@@ -2446,6 +2450,16 @@
       .cal-layout {
         grid-template-columns: 1fr;
       }
+
+      .todo-scroll-shell {
+        min-height: 0;
+      }
+
+      #todoList {
+        position: static;
+        inset: auto;
+        max-height: 440px;
+      }
     }
 
     @media (max-width: 768px) {
@@ -2536,7 +2550,7 @@
   <div class="app-shell">
     <!-- Desktop Sidebar -->
     <aside class="sidebar" aria-label="Main navigation">
-      <div>
+      <div class="sidebar-top-sticky">
         <div class="brand">
           <div class="brand-year">2027</div>
           <div class="brand-word">Focus</div>
@@ -2795,46 +2809,51 @@
               <button class="btn-primary" type="submit">Add</button>
             </form>
 
-            <div class="item-list" id="todoList"></div>
+            <div class="todo-scroll-shell">
+              <div class="item-list" id="todoList"></div>
+            </div>
           </div>
 
-          <!-- Row 1 Right: Daily Habits -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">Daily Habits</h2>
-                <p class="card-subtitle" id="habitCountText">0 of 4 done</p>
+          <!-- Right: Daily Habits + Today's Mood + Daily Journal -->
+          <div class="stack">
+            <!-- Habits -->
+            <div class="card">
+              <div class="card-header" style="margin-bottom: 12px;">
+                <div>
+                  <h2 class="card-title">Daily Habits</h2>
+                  <p class="card-subtitle" id="habitCountText">0 of 4 done</p>
+                </div>
+                <button class="btn-secondary" id="toggleHabitEditBtn" type="button">Edit</button>
               </div>
-              <button class="btn-secondary" id="toggleHabitEditBtn" type="button">Edit</button>
+              <div class="item-list" id="habitList"></div>
+              <form class="habit-add-row" id="habitForm" style="display: none;">
+                <input class="input-field" id="habitInput" type="text" placeholder="Nayi habit add karo..." maxlength="80" required />
+                <button class="btn-primary" type="submit">Add</button>
+              </form>
             </div>
-            <div class="item-list" id="habitList"></div>
-            <form class="habit-add-row" id="habitForm" style="display: none;">
-              <input class="input-field" id="habitInput" type="text" placeholder="Nayi habit add karo..." maxlength="80" required />
-              <button class="btn-primary" type="submit">Add</button>
-            </form>
-          </div>
 
-          <!-- Row 2 Left: Mood Picker -->
-          <div class="card mood-card-eq">
-            <div class="card-header" style="margin-bottom: 12px;">
-              <div>
-                <h2 class="card-title">Today's Mood</h2>
-                <p class="card-subtitle">Select a mood to colour this day on your Year page</p>
+            <!-- Mood Picker -->
+            <div class="card">
+              <div class="card-header" style="margin-bottom: 10px;">
+                <div>
+                  <h2 class="card-title">Today's Mood</h2>
+                  <p class="card-subtitle">Select a mood to colour this day on your Year page</p>
+                </div>
               </div>
+              <div class="mood-grid" id="moodGrid"></div>
             </div>
-            <div class="mood-grid" id="moodGrid"></div>
-          </div>
 
-          <!-- Row 2 Right: Short Journal -->
-          <div class="card">
-            <div class="card-header" style="margin-bottom: 10px;">
-              <div>
-                <h2 class="card-title">Daily Journal</h2>
-                <p class="card-subtitle">Aaj ki padhai aur thoughts note karo</p>
+            <!-- Short Journal -->
+            <div class="card">
+              <div class="card-header" style="margin-bottom: 10px;">
+                <div>
+                  <h2 class="card-title">Daily Journal</h2>
+                  <p class="card-subtitle">Aaj ki padhai aur thoughts note karo</p>
+                </div>
+                <button class="btn-ghost-sm" id="clearJournalBtn" type="button" style="flex: 0 0 auto;">Clear</button>
               </div>
-              <button class="btn-ghost-sm" id="clearJournalBtn" type="button" style="flex: 0 0 auto;">Clear</button>
+              <textarea class="journal-box" id="journalInput" placeholder="Aaj kya complete hua, kya revise karna hai..."></textarea>
             </div>
-            <textarea class="journal-box" id="journalInput" placeholder="Aaj kya complete hua, kya revise karna hai..."></textarea>
           </div>
         </div>
       </section>
@@ -3332,6 +3351,61 @@
         return movedCount;
       }
 
+      // Date-aware todo lookup:
+      // - On Today & any Next/Future date (dateKey >= today): shows all carried-forward + current chapters (<= dateKey)
+      // - On Past dates (dateKey < today): preserves full history (tasks on that date + carried items with completedDate/carriedFrom === dateKey)
+      function getTodosForDate(dateKey) {
+        const today = getTodayISO();
+        const seen = new Set();
+        const result = [];
+        const allDates = Object.keys(state.todos).sort();
+
+        if (dateKey >= today) {
+          allDates
+            .filter((d) => d <= dateKey)
+            .forEach((d) => {
+              const arr = state.todos[d];
+              if (!Array.isArray(arr)) return;
+              arr.forEach((t) => {
+                if (t && !seen.has(t.id)) {
+                  seen.add(t.id);
+                  result.push(t);
+                }
+              });
+            });
+        } else {
+          const direct = state.todos[dateKey];
+          if (Array.isArray(direct)) {
+            direct.forEach((t) => {
+              if (t && !seen.has(t.id)) {
+                seen.add(t.id);
+                result.push(t);
+              }
+            });
+          }
+          allDates.forEach((d) => {
+            if (d === dateKey) return;
+            const arr = state.todos[d];
+            if (!Array.isArray(arr)) return;
+            arr.forEach((t) => {
+              if (t && !seen.has(t.id) && (t.completedDate === dateKey || t.carriedFrom === dateKey)) {
+                seen.add(t.id);
+                result.push(t);
+              }
+            });
+          });
+        }
+        return result;
+      }
+
+      function removeTodoEverywhere(id) {
+        Object.keys(state.todos).forEach((d) => {
+          if (Array.isArray(state.todos[d])) {
+            state.todos[d] = state.todos[d].filter((t) => t.id !== id);
+          }
+        });
+      }
+
       function getGreeting() {
         const hr = new Date().getHours();
         if (hr < 12) return 'Good morning';
@@ -3758,7 +3832,7 @@
       });
 
       function renderTodos() {
-        const list = state.todos[activeDate] || [];
+        const list = getTodosForDate(activeDate);
         const doneCount = list.filter((i) => i.done).length;
         document.getElementById('todoCountText').textContent = `${doneCount} of ${list.length} completed`;
 
@@ -4022,7 +4096,7 @@
         if (!wrap) return;
         const id = wrap.dataset.id;
         const action = btn.dataset.action;
-        const list = state.todos[activeDate] || [];
+        const list = getTodosForDate(activeDate);
         const item = list.find((t) => t.id === id);
         if (!item) return;
 
@@ -4106,7 +4180,7 @@
                 label: 'Delete',
                 className: 'btn-primary',
                 onClick: () => {
-                  state.todos[activeDate] = list.filter((t) => t.id !== id);
+                  removeTodoEverywhere(id);
                   saveState();
                   renderTodos();
                   updateMountainAndStats();
