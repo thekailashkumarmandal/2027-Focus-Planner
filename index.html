@@ -334,13 +334,46 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      padding: 6px 12px;
+      padding: 6px 8px;
       border-radius: 12px;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 600;
       color: var(--text-muted);
-      min-width: 64px;
+      min-width: 54px;
       transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    /* Completed Page Cards */
+    .completed-groups-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .completed-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      background: rgba(220, 252, 231, 0.72);
+      border: 1px solid rgba(22, 163, 74, 0.28);
+      border-radius: var(--radius-md);
+    }
+
+    .completed-tick-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
     }
 
     .mobile-nav-btn.active {
@@ -1880,6 +1913,10 @@
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
             Year
           </button>
+          <button class="nav-btn" data-page="completed" type="button">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Completed
+          </button>
         </nav>
       </div>
 
@@ -2227,6 +2264,24 @@
 
         <div class="year-months-grid" id="yearMonthsGrid"></div>
       </section>
+
+      <!-- PAGE 5: COMPLETED CHAPTERS -->
+      <section class="page" id="page-completed">
+        <div class="card goals-summary">
+          <div style="flex: 1; min-width: 220px;">
+            <div class="date-kicker">2027 Study Archive</div>
+            <h1 class="hero-title" style="text-shadow:none;">Completed Chapters</h1>
+            <p class="hero-word" id="completedSummaryText">0 chapters completed</p>
+          </div>
+          <div style="min-width: 120px; text-align: right;">
+            <div class="big-stat" id="completedTotalStat">0</div>
+            <div class="card-subtitle">Total Done</div>
+          </div>
+          <div class="filter-pills" id="completedSubjectFilters" style="width: 100%;"></div>
+        </div>
+
+        <div class="completed-groups-grid" id="completedGroupsGrid"></div>
+      </section>
     </main>
   </div>
 
@@ -2247,6 +2302,10 @@
     <button class="mobile-nav-btn" data-page="year" type="button">
       <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
       Year
+    </button>
+    <button class="mobile-nav-btn" data-page="completed" type="button">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      Done
     </button>
   </nav>
 
@@ -2582,7 +2641,7 @@
         });
       }
 
-      // Automatically carry forward all incomplete chapters from past dates into today
+      // Automatically carry forward ALL chapters (pending + completed with original completedDate) from past dates into today
       function carryForwardPendingTodos() {
         const today = getTodayISO();
         let movedCount = 0;
@@ -2597,25 +2656,18 @@
 
         pastDates.forEach((dateKey) => {
           const list = state.todos[dateKey];
-          const remainingCompleted = [];
           list.forEach((item) => {
-            if (!item.done) {
-              if (!existingIds.has(item.id)) {
-                item.carriedFrom = item.carriedFrom || dateKey;
-                state.todos[today].push(item);
-                existingIds.add(item.id);
-                movedCount++;
-              }
-            } else {
-              if (!item.completedDate) item.completedDate = dateKey;
-              remainingCompleted.push(item);
+            if (item.done && !item.completedDate) {
+              item.completedDate = dateKey;
+            }
+            if (!existingIds.has(item.id)) {
+              item.carriedFrom = item.carriedFrom || dateKey;
+              state.todos[today].push(item);
+              existingIds.add(item.id);
+              movedCount++;
             }
           });
-          if (remainingCompleted.length > 0) {
-            state.todos[dateKey] = remainingCompleted;
-          } else {
-            delete state.todos[dateKey];
-          }
+          delete state.todos[dateKey];
         });
 
         if (movedCount > 0) {
@@ -2714,11 +2766,12 @@
 
         Object.entries(state.todos).forEach(([date, list]) => {
           if (!Array.isArray(list)) return;
-          const done = list.filter((t) => t.done).length;
-          if (done > 0) {
-            points += done * 15;
-            activeDays.add(date);
-          }
+          list.forEach((t) => {
+            if (t.done) {
+              points += 15;
+              activeDays.add(t.completedDate || date);
+            }
+          });
         });
 
         Object.keys(state.moods).forEach((date) => {
@@ -3866,17 +3919,115 @@
         });
       });
 
+      /* PAGE 5: COMPLETED CHAPTERS */
+      let completedSubjectFilter = 'all';
+
+      function getAllCompletedChapters() {
+        const seen = new Set();
+        const items = [];
+        Object.entries(state.todos).forEach(([dateKey, list]) => {
+          if (!Array.isArray(list)) return;
+          list.forEach((t) => {
+            if (t && t.done && !seen.has(t.id)) {
+              seen.add(t.id);
+              items.push({
+                id: t.id,
+                subject: (t.subject || '').trim(),
+                text: t.text || '',
+                pageNo: (t.pageNo || '').trim(),
+                completedDate: t.completedDate || dateKey
+              });
+            }
+          });
+        });
+        // Sort newest completed date first
+        items.sort((a, b) => (b.completedDate || '').localeCompare(a.completedDate || ''));
+        return items;
+      }
+
+      function renderCompleted() {
+        const allItems = getAllCompletedChapters();
+        const subjectMap = new Map();
+        allItems.forEach((item) => {
+          const key = item.subject ? item.subject.toLowerCase() : '__general__';
+          if (!subjectMap.has(key)) {
+            subjectMap.set(key, { key, label: item.subject || 'General', items: [] });
+          }
+          subjectMap.get(key).items.push(item);
+        });
+
+        const subjects = Array.from(subjectMap.values());
+        if (completedSubjectFilter !== 'all' && !subjectMap.has(completedSubjectFilter)) {
+          completedSubjectFilter = 'all';
+        }
+
+        document.getElementById('completedTotalStat').textContent = String(allItems.length);
+        document.getElementById('completedSummaryText').textContent =
+          allItems.length === 0
+            ? 'Abhi koi chapter complete nahi hua hai.'
+            : `${allItems.length} chapter${allItems.length > 1 ? 's' : ''} completed across ${subjects.length} subject${subjects.length > 1 ? 's' : ''}`;
+
+        const filtersEl = document.getElementById('completedSubjectFilters');
+        if (subjects.length > 0) {
+          filtersEl.innerHTML = [
+            `<button class="pill-btn ${completedSubjectFilter === 'all' ? 'active' : ''}" data-subj="all" type="button">All (${allItems.length})</button>`,
+            ...subjects.map((s) => `<button class="pill-btn ${completedSubjectFilter === s.key ? 'active' : ''}" data-subj="${escapeHtml(s.key)}" type="button">${escapeHtml(s.label)} (${s.items.length})</button>`)
+          ].join('');
+        } else {
+          filtersEl.innerHTML = '';
+        }
+
+        const grid = document.getElementById('completedGroupsGrid');
+        if (allItems.length === 0) {
+          grid.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">Abhi koi chapter complete nahi hua hai. Today page par chapters tick karte hi wo yahan list ho jayenge.</div>`;
+          return;
+        }
+
+        const visibleGroups = completedSubjectFilter === 'all'
+          ? subjects
+          : subjects.filter((s) => s.key === completedSubjectFilter);
+
+        grid.innerHTML = visibleGroups.map((g) => `
+          <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="subject-group-head">
+              <span class="subject-badge">${escapeHtml(g.label)}</span>
+              <span class="subject-group-count">${g.items.length} completed</span>
+            </div>
+            ${g.items.map((item) => `
+              <div class="completed-row">
+                <span class="completed-tick-dot">&#10003;</span>
+                <div class="todo-text-wrap">
+                  <div class="todo-title" style="color:#15803d;font-weight:600;">
+                    ${escapeHtml(item.text)}${item.pageNo ? `<span class="page-no-badge">Pg. ${escapeHtml(item.pageNo)}</span>` : ''}
+                  </div>
+                  <div class="completed-date-badge">Completed: ${escapeHtml(formatShortDate(item.completedDate))}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('completedSubjectFilters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.pill-btn');
+        if (!btn) return;
+        completedSubjectFilter = btn.dataset.subj;
+        playSoftClick();
+        renderCompleted();
+      });
+
       function renderAll() {
         renderToday();
         renderGoals();
         renderCalendar();
         renderYear();
+        renderCompleted();
       }
 
       const carriedNow = carryForwardPendingTodos();
       renderAll();
       if (carriedNow > 0) {
-        showToast(`${carriedNow} pending chapter${carriedNow > 1 ? 's' : ''} carried forward`);
+        showToast(`${carriedNow} chapter${carriedNow > 1 ? 's' : ''} carried forward`);
       }
       hydrateFromIDBIfNeeded();
     })();
