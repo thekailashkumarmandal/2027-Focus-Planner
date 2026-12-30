@@ -923,6 +923,34 @@
       gap: 8px;
     }
 
+    /* Independent internal scroll strictly for Today's Study & To-Do List */
+    #todoList {
+      max-height: 460px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 4px;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(79, 70, 229, 0.28) transparent;
+    }
+
+    #todoList::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    #todoList::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    #todoList::-webkit-scrollbar-thumb {
+      background: rgba(79, 70, 229, 0.26);
+      border-radius: 999px;
+    }
+
+    #todoList::-webkit-scrollbar-thumb:hover {
+      background: rgba(79, 70, 229, 0.44);
+    }
+
     .todo-item {
       display: flex;
       align-items: center;
@@ -1846,6 +1874,10 @@
 
       .todo-form {
         grid-template-columns: 1fr;
+      }
+
+      #todoList {
+        max-height: 52vh;
       }
 
       .mood-grid {
