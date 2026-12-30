@@ -17,38 +17,342 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
-    :root {
-      --bg-color-1: #c4b5fd;
-      --bg-color-2: #93c5fd;
-      --card-bg: rgba(255, 255, 255, 0.58);
-      --card-solid: rgba(255, 255, 255, 0.86);
-      --card-border: rgba(255, 255, 255, 0.76);
-      --sidebar-bg: rgba(255, 255, 255, 0.5);
-      --text-primary: #1e1b4b;
-      --text-secondary: #3f4668;
-      --text-muted: #646b8a;
-      --accent: #4f46e5;
-      --accent-soft: rgba(238, 242, 255, 0.85);
-      --accent-hover: #4338ca;
+    :root,
+    body[data-theme="sunset"] {
+      --card-bg: #ffffff;
+      --card-solid: #ffffff;
+      --card-border: rgba(254, 215, 170, 0.72);
+      --sidebar-bg: rgba(255, 255, 255, 0.96);
+      --text-primary: #1c1917;
+      --text-secondary: #292524;
+      --text-muted: #57534e;
+      --accent: #ea580c;
+      --accent-grad: linear-gradient(135deg, #ea580c 0%, #e11d48 100%);
+      --accent-soft: #fff7ed;
+      --accent-soft-border: #fed7aa;
+      --accent-soft-text: #c2410c;
+      --accent-hover: #c2410c;
       --danger: #dc2626;
-      --danger-soft: rgba(254, 242, 242, 0.88);
-      --border-subtle: rgba(255, 255, 255, 0.74);
-      --border-inner: rgba(79, 70, 229, 0.14);
-      --shadow-sm: 0 8px 28px rgba(49, 46, 129, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.84);
-      --shadow-md: 0 14px 40px rgba(49, 46, 129, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.86);
+      --danger-soft: #fef2f2;
+      --border-subtle: #e7e5e4;
+      --border-inner: #d6d3d1;
+      --shadow-sm: 0 8px 24px rgba(124, 45, 18, 0.08);
+      --shadow-md: 0 14px 36px rgba(124, 45, 18, 0.12);
+      --orb-1: #fb923c;
+      --orb-2: #f43f5e;
+      --orb-3: #facc15;
+      --page-bg:
+        radial-gradient(circle at 12% 14%, rgba(251, 146, 60, 0.42) 0%, transparent 46%),
+        radial-gradient(circle at 88% 18%, rgba(244, 63, 94, 0.34) 0%, transparent 48%),
+        radial-gradient(circle at 70% 88%, rgba(250, 204, 21, 0.36) 0%, transparent 50%),
+        linear-gradient(135deg, #ffedd5 0%, #fecdd3 52%, #fef08a 100%);
+    }
+
+    body[data-theme="forest"] {
+      --card-border: rgba(167, 243, 208, 0.78);
+      --text-primary: #0f172a;
+      --text-secondary: #1e293b;
+      --text-muted: #475569;
+      --accent: #059669;
+      --accent-grad: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+      --accent-soft: #ecfdf5;
+      --accent-soft-border: #a7f3d0;
+      --accent-soft-text: #047857;
+      --accent-hover: #047857;
+      --orb-1: #10b981;
+      --orb-2: #14b8a6;
+      --orb-3: #fde047;
+      --page-bg:
+        radial-gradient(circle at 12% 14%, rgba(16, 185, 129, 0.36) 0%, transparent 48%),
+        radial-gradient(circle at 88% 18%, rgba(20, 184, 166, 0.36) 0%, transparent 48%),
+        radial-gradient(circle at 72% 88%, rgba(250, 204, 21, 0.28) 0%, transparent 50%),
+        linear-gradient(135deg, #d1fae5 0%, #ccfbf1 52%, #fef9c3 100%);
+    }
+
+    body[data-theme="berry"] {
+      --card-border: rgba(245, 208, 254, 0.78);
+      --text-primary: #1e1b4b;
+      --text-secondary: #312e81;
+      --text-muted: #52525b;
+      --accent: #c026d3;
+      --accent-grad: linear-gradient(135deg, #c026d3 0%, #e11d48 100%);
+      --accent-soft: #fdf4ff;
+      --accent-soft-border: #f5d0fe;
+      --accent-soft-text: #a21caf;
+      --accent-hover: #a21caf;
+      --orb-1: #d946ef;
+      --orb-2: #f43f5e;
+      --orb-3: #fb923c;
+      --page-bg:
+        radial-gradient(circle at 12% 14%, rgba(217, 70, 239, 0.34) 0%, transparent 48%),
+        radial-gradient(circle at 88% 18%, rgba(244, 63, 94, 0.34) 0%, transparent 48%),
+        radial-gradient(circle at 72% 88%, rgba(251, 146, 60, 0.28) 0%, transparent 50%),
+        linear-gradient(135deg, #fae8ff 0%, #ffe4e6 52%, #ffedd5 100%);
+    }
+
+    body[data-theme="ocean"] {
+      --card-border: rgba(191, 219, 254, 0.8);
+      --text-primary: #0f172a;
+      --text-secondary: #1e293b;
+      --text-muted: #475569;
+      --accent: #2563eb;
+      --accent-grad: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      --accent-soft: #eff6ff;
+      --accent-soft-border: #bfdbfe;
+      --accent-soft-text: #1d4ed8;
+      --accent-hover: #1d4ed8;
+      --orb-1: #3b82f6;
+      --orb-2: #6366f1;
+      --orb-3: #38bdf8;
+      --page-bg:
+        radial-gradient(circle at 12% 14%, rgba(59, 130, 246, 0.38) 0%, transparent 48%),
+        radial-gradient(circle at 88% 18%, rgba(99, 102, 241, 0.36) 0%, transparent 48%),
+        linear-gradient(135deg, #dbeafe 0%, #e0e7ff 52%, #f0f9ff 100%);
+    }
+
+    body[data-theme="amber"] {
+      --card-border: rgba(253, 230, 138, 0.85);
+      --text-primary: #1c1917;
+      --text-secondary: #292524;
+      --text-muted: #57534e;
+      --accent: #d97706;
+      --accent-grad: linear-gradient(135deg, #d97706 0%, #c2410c 100%);
+      --accent-soft: #fffbeb;
+      --accent-soft-border: #fde68a;
+      --accent-soft-text: #b45309;
+      --accent-hover: #b45309;
+      --orb-1: #f59e0b;
+      --orb-2: #fb923c;
+      --orb-3: #fde047;
+      --page-bg:
+        radial-gradient(circle at 14% 14%, rgba(245, 158, 11, 0.38) 0%, transparent 48%),
+        radial-gradient(circle at 86% 20%, rgba(251, 146, 60, 0.32) 0%, transparent 48%),
+        radial-gradient(circle at 65% 88%, rgba(250, 204, 21, 0.34) 0%, transparent 50%),
+        linear-gradient(135deg, #fef3c7 0%, #ffedd5 52%, #fef9c3 100%);
+    }
+
+    body[data-theme="ruby"] {
+      --card-border: rgba(254, 202, 202, 0.82);
+      --text-primary: #1c1917;
+      --text-secondary: #292524;
+      --text-muted: #57534e;
+      --accent: #dc2626;
+      --accent-grad: linear-gradient(135deg, #dc2626 0%, #be123c 100%);
+      --accent-soft: #fef2f2;
+      --accent-soft-border: #fecaca;
+      --accent-soft-text: #b91c1c;
+      --accent-hover: #b91c1c;
+      --orb-1: #ef4444;
+      --orb-2: #f43f5e;
+      --orb-3: #fb923c;
+      --page-bg:
+        radial-gradient(circle at 12% 16%, rgba(239, 68, 68, 0.32) 0%, transparent 46%),
+        radial-gradient(circle at 88% 18%, rgba(225, 29, 72, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 70% 88%, rgba(251, 146, 60, 0.26) 0%, transparent 50%),
+        linear-gradient(135deg, #fee2e2 0%, #ffe4e6 52%, #ffedd5 100%);
+    }
+
+    body[data-theme="teal"] {
+      --card-border: rgba(165, 243, 252, 0.85);
+      --text-primary: #0f172a;
+      --text-secondary: #1e293b;
+      --text-muted: #475569;
+      --accent: #0891b2;
+      --accent-grad: linear-gradient(135deg, #0891b2 0%, #0f766e 100%);
+      --accent-soft: #ecfeff;
+      --accent-soft-border: #a5f3fc;
+      --accent-soft-text: #0e7490;
+      --accent-hover: #0e7490;
+      --orb-1: #06b6d4;
+      --orb-2: #14b8a6;
+      --orb-3: #38bdf8;
+      --page-bg:
+        radial-gradient(circle at 14% 14%, rgba(6, 182, 212, 0.36) 0%, transparent 48%),
+        radial-gradient(circle at 88% 20%, rgba(20, 184, 166, 0.34) 0%, transparent 48%),
+        radial-gradient(circle at 68% 88%, rgba(56, 189, 248, 0.28) 0%, transparent 50%),
+        linear-gradient(135deg, #cffafe 0%, #ccfbf1 52%, #e0f2fe 100%);
+    }
+
+    body[data-theme="violet"] {
+      --card-border: rgba(221, 214, 254, 0.85);
+      --text-primary: #1e1b4b;
+      --text-secondary: #312e81;
+      --text-muted: #4c4a6b;
+      --accent: #7c3aed;
+      --accent-grad: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+      --accent-soft: #f5f3ff;
+      --accent-soft-border: #ddd6fe;
+      --accent-soft-text: #6d28d9;
+      --accent-hover: #6d28d9;
+      --orb-1: #8b5cf6;
+      --orb-2: #6366f1;
+      --orb-3: #c084fc;
+      --page-bg:
+        radial-gradient(circle at 12% 14%, rgba(139, 92, 246, 0.36) 0%, transparent 48%),
+        radial-gradient(circle at 88% 18%, rgba(99, 102, 241, 0.32) 0%, transparent 48%),
+        radial-gradient(circle at 70% 88%, rgba(216, 180, 254, 0.34) 0%, transparent 50%),
+        linear-gradient(135deg, #ede9fe 0%, #e0e7ff 52%, #f3e8ff 100%);
+    }
+
+    body[data-theme="sakura"] {
+      --card-border: rgba(251, 207, 232, 0.85);
+      --text-primary: #1f1624;
+      --text-secondary: #3b1d36;
+      --text-muted: #6b4c63;
+      --accent: #db2777;
+      --accent-grad: linear-gradient(135deg, #db2777 0%, #f43f5e 100%);
+      --accent-soft: #fdf2f8;
+      --accent-soft-border: #fbcfe8;
+      --accent-soft-text: #be185d;
+      --accent-hover: #be185d;
+      --orb-1: #ec4899;
+      --orb-2: #fb7185;
+      --orb-3: #fda4af;
+      --page-bg:
+        radial-gradient(circle at 14% 14%, rgba(236, 72, 153, 0.32) 0%, transparent 48%),
+        radial-gradient(circle at 86% 20%, rgba(251, 113, 133, 0.32) 0%, transparent 48%),
+        radial-gradient(circle at 68% 88%, rgba(253, 186, 116, 0.28) 0%, transparent 50%),
+        linear-gradient(135deg, #fce7f3 0%, #ffe4e6 52%, #fff1f2 100%);
+    }
+
+    body[data-theme="matcha"] {
+      --card-border: rgba(217, 249, 157, 0.9);
+      --text-primary: #142615;
+      --text-secondary: #1f3a22;
+      --text-muted: #4b604e;
+      --accent: #4d7c0f;
+      --accent-grad: linear-gradient(135deg, #65a30d 0%, #059669 100%);
+      --accent-soft: #f7fee7;
+      --accent-soft-border: #d9f99d;
+      --accent-soft-text: #3f6212;
+      --accent-hover: #3f6212;
+      --orb-1: #84cc16;
+      --orb-2: #10b981;
+      --orb-3: #fde047;
+      --page-bg:
+        radial-gradient(circle at 12% 14%, rgba(132, 204, 22, 0.34) 0%, transparent 48%),
+        radial-gradient(circle at 88% 20%, rgba(16, 185, 129, 0.30) 0%, transparent 48%),
+        radial-gradient(circle at 70% 88%, rgba(250, 204, 21, 0.28) 0%, transparent 50%),
+        linear-gradient(135deg, #ecfccb 0%, #dcfce7 52%, #fef9c3 100%);
+    }
+
+    body[data-theme="cobalt"] {
+      --card-border: rgba(186, 230, 253, 0.85);
+      --text-primary: #0c1f33;
+      --text-secondary: #16324f;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-grad: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+      --accent-soft: #f0f9ff;
+      --accent-soft-border: #bae6fd;
+      --accent-soft-text: #0369a1;
+      --accent-hover: #0369a1;
+      --orb-1: #0ea5e9;
+      --orb-2: #3b82f6;
+      --orb-3: #67e8f9;
+      --page-bg:
+        radial-gradient(circle at 12% 14%, rgba(14, 165, 233, 0.36) 0%, transparent 48%),
+        radial-gradient(circle at 88% 20%, rgba(59, 130, 246, 0.32) 0%, transparent 48%),
+        radial-gradient(circle at 70% 88%, rgba(103, 232, 249, 0.32) 0%, transparent 50%),
+        linear-gradient(135deg, #e0f2fe 0%, #dbeafe 52%, #ecfeff 100%);
+    }
+
+    body[data-theme="terracotta"] {
+      --card-border: rgba(253, 186, 116, 0.78);
+      --text-primary: #231812;
+      --text-secondary: #3b261c;
+      --text-muted: #6b5347;
+      --accent: #b45309;
+      --accent-grad: linear-gradient(135deg, #c2410c 0%, #9a3412 100%);
+      --accent-soft: #fff7ed;
+      --accent-soft-border: #fdba74;
+      --accent-soft-text: #9a3412;
+      --accent-hover: #9a3412;
+      --orb-1: #ea580c;
+      --orb-2: #d97706;
+      --orb-3: #fca5a5;
+      --page-bg:
+        radial-gradient(circle at 12% 14%, rgba(234, 88, 12, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 88% 20%, rgba(217, 119, 6, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 70% 88%, rgba(251, 191, 36, 0.26) 0%, transparent 50%),
+        linear-gradient(135deg, #ffedd5 0%, #fef3c7 52%, #f5e6d8 100%);
+    }
+
+    body[data-theme="plum"] {
+      --card-border: rgba(233, 213, 255, 0.85);
+      --text-primary: #22132e;
+      --text-secondary: #3b1d52;
+      --text-muted: #624a73;
+      --accent: #9333ea;
+      --accent-grad: linear-gradient(135deg, #9333ea 0%, #be185d 100%);
+      --accent-soft: #faf5ff;
+      --accent-soft-border: #e9d5ff;
+      --accent-soft-text: #7e22ce;
+      --accent-hover: #7e22ce;
+      --orb-1: #a855f7;
+      --orb-2: #db2777;
+      --orb-3: #f472b6;
+      --page-bg:
+        radial-gradient(circle at 12% 14%, rgba(168, 85, 247, 0.34) 0%, transparent 48%),
+        radial-gradient(circle at 88% 20%, rgba(219, 39, 119, 0.30) 0%, transparent 48%),
+        radial-gradient(circle at 70% 88%, rgba(244, 114, 182, 0.26) 0%, transparent 50%),
+        linear-gradient(135deg, #f3e8ff 0%, #fce7f3 52%, #fae8ff 100%);
+    }
+
+    body[data-theme="peacock"] {
+      --card-border: rgba(153, 246, 228, 0.82);
+      --text-primary: #0f172a;
+      --text-secondary: #1e293b;
+      --text-muted: #475569;
+      --accent: #0d9488;
+      --accent-grad: linear-gradient(135deg, #0d9488 0%, #2563eb 100%);
+      --accent-soft: #f0fdfa;
+      --accent-soft-border: #99f6e4;
+      --accent-soft-text: #0f766e;
+      --accent-hover: #0f766e;
+      --orb-1: #14b8a6;
+      --orb-2: #2563eb;
+      --orb-3: #38bdf8;
+      --page-bg:
+        radial-gradient(circle at 12% 14%, rgba(20, 184, 166, 0.36) 0%, transparent 48%),
+        radial-gradient(circle at 88% 20%, rgba(37, 99, 235, 0.32) 0%, transparent 48%),
+        radial-gradient(circle at 70% 88%, rgba(56, 189, 248, 0.28) 0%, transparent 50%),
+        linear-gradient(135deg, #ccfbf1 0%, #dbeafe 52%, #e0f2fe 100%);
+    }
+
+    body[data-theme="midnight"] {
+      --card-border: rgba(203, 213, 225, 0.85);
+      --text-primary: #0f172a;
+      --text-secondary: #1e293b;
+      --text-muted: #475569;
+      --accent: #1e293b;
+      --accent-grad: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+      --accent-soft: #f1f5f9;
+      --accent-soft-border: #cbd5e1;
+      --accent-soft-text: #1e293b;
+      --accent-hover: #0f172a;
+      --orb-1: #64748b;
+      --orb-2: #475569;
+      --orb-3: #94a3b8;
+      --page-bg:
+        radial-gradient(circle at 12% 14%, rgba(100, 116, 139, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 88% 20%, rgba(71, 85, 105, 0.24) 0%, transparent 48%),
+        radial-gradient(circle at 70% 88%, rgba(148, 163, 184, 0.26) 0%, transparent 50%),
+        linear-gradient(135deg, #e2e8f0 0%, #f1f5f9 52%, #e2e8f0 100%);
+    }
+
+    :root {
       --radius-lg: 22px;
       --radius-md: 15px;
       --radius-sm: 11px;
       --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
       --font-sans: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-
-      /* Mood colors */
       --mood-focused: #16a34a;
       --mood-good: #2563eb;
       --mood-okay: #d97706;
       --mood-tired: #ea580c;
       --mood-stressed: #dc2626;
-      --dot-empty: rgba(30, 27, 75, 0.13);
+      --dot-empty: rgba(30, 27, 75, 0.14);
     }
 
     * {
@@ -61,48 +365,11 @@
       min-height: 100%;
       font-family: var(--font-sans);
       color: var(--text-primary);
-      background:
-        radial-gradient(circle at 12% 18%, rgba(196, 181, 253, 0.78) 0%, transparent 45%),
-        radial-gradient(circle at 86% 22%, rgba(147, 197, 253, 0.8) 0%, transparent 48%),
-        radial-gradient(circle at 68% 85%, rgba(221, 214, 254, 0.84) 0%, transparent 50%),
-        linear-gradient(135deg, var(--bg-color-1) 0%, #e0e7ff 50%, var(--bg-color-2) 100%);
+      background: var(--page-bg);
       background-attachment: fixed;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
-      transition: background 0.8s ease;
-    }
-
-    /* Scene-aware body backdrop accents */
-    body[data-scene="dawn"] {
-      background:
-        radial-gradient(circle at 15% 20%, rgba(253, 186, 116, 0.45) 0%, transparent 48%),
-        radial-gradient(circle at 85% 25%, rgba(196, 181, 253, 0.75) 0%, transparent 50%),
-        linear-gradient(135deg, #e9d5ff 0%, #fce7f3 50%, #bae6fd 100%);
-      background-attachment: fixed;
-    }
-
-    body[data-scene="evening"] {
-      background:
-        radial-gradient(circle at 18% 18%, rgba(251, 146, 60, 0.38) 0%, transparent 48%),
-        radial-gradient(circle at 82% 24%, rgba(192, 132, 252, 0.55) 0%, transparent 50%),
-        linear-gradient(135deg, #f5d0fe 0%, #fed7aa 48%, #c4b5fd 100%);
-      background-attachment: fixed;
-    }
-
-    body[data-scene="twilight"] {
-      background:
-        radial-gradient(circle at 20% 20%, rgba(129, 140, 248, 0.55) 0%, transparent 50%),
-        radial-gradient(circle at 80% 80%, rgba(192, 132, 252, 0.55) 0%, transparent 52%),
-        linear-gradient(135deg, #c7d2fe 0%, #ddd6fe 50%, #bfdbfe 100%);
-      background-attachment: fixed;
-    }
-
-    body[data-scene="night"] {
-      background:
-        radial-gradient(circle at 20% 15%, rgba(99, 102, 241, 0.45) 0%, transparent 48%),
-        radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.35) 0%, transparent 50%),
-        linear-gradient(135deg, #cbd5e1 0%, #c7d2fe 48%, #ddd6fe 100%);
-      background-attachment: fixed;
+      transition: background 0.5s ease;
     }
 
     /* Ambient floating soft orbs */
@@ -125,29 +392,32 @@
     .orb-1 {
       width: 340px;
       height: 340px;
-      background: #a5b4fc;
+      background: var(--orb-1, #fb923c);
       top: -80px;
       left: -60px;
+      transition: background 0.4s ease;
     }
 
     .orb-2 {
       width: 380px;
       height: 380px;
-      background: #7dd3fc;
+      background: var(--orb-2, #f43f5e);
       bottom: -100px;
       right: -80px;
       animation-delay: -6s;
       animation-duration: 22s;
+      transition: background 0.4s ease;
     }
 
     .orb-3 {
       width: 260px;
       height: 260px;
-      background: #f0abfc;
+      background: var(--orb-3, #facc15);
       top: 42%;
       left: 55%;
       animation-delay: -11s;
       animation-duration: 26s;
+      transition: background 0.4s ease;
     }
 
     @keyframes floatOrb {
@@ -159,6 +429,12 @@
     button, input, textarea, select {
       font-family: inherit;
       color: inherit;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #475569;
+      opacity: 1;
     }
 
     button {
@@ -248,10 +524,201 @@
     }
 
     .nav-btn.active {
-      background: var(--card-solid);
-      color: var(--accent);
+      background: var(--accent-grad);
+      color: #ffffff;
       font-weight: 700;
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+    }
+
+    .theme-dock {
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .theme-dock-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 2px;
+    }
+
+    .theme-dock-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .theme-gallery-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-soft-text);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-soft-border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .theme-gallery-trigger:hover {
+      transform: translateY(-1px);
+    }
+
+    .mobile-theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px 6px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-soft-border);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      transition: transform 0.15s ease;
+    }
+
+    .mobile-theme-btn:active {
+      transform: scale(0.96);
+    }
+
+    .mobile-theme-swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-grad);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+      flex-shrink: 0;
+    }
+
+    .theme-swatches {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      justify-items: center;
+      gap: 9px 6px;
+      padding: 2px 2px;
+    }
+
+    .theme-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+    }
+
+    .theme-dot:hover {
+      transform: scale(1.18);
+    }
+
+    .theme-dot.active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 2.5px var(--text-primary);
+    }
+
+    .theme-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 2px 4px 4px 2px;
+    }
+
+    .theme-gallery-grid::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .theme-gallery-grid::-webkit-scrollbar-thumb {
+      background: var(--border-inner);
+      border-radius: 999px;
+    }
+
+    .theme-option-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 10px 11px;
+      border-radius: 13px;
+      background: #ffffff;
+      border: 1.5px solid var(--border-subtle);
+      color: var(--text-primary);
+      transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .theme-option-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--border-inner);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .theme-option-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.10);
+    }
+
+    .theme-option-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+      flex-shrink: 0;
+    }
+
+    .theme-option-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .theme-option-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-option-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .theme-option-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .theme-option-card.active .theme-option-check {
+      display: inline-flex;
     }
 
     .nav-icon {
@@ -348,7 +815,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
       gap: 16px;
-      align-items: start;
+      align-items: stretch;
     }
 
     .completed-row {
@@ -571,11 +1038,12 @@
 
     .date-kicker {
       font-size: 0.76rem;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.13em;
       text-transform: uppercase;
-      color: var(--accent);
+      color: #0f172a;
       margin-bottom: 5px;
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.85);
     }
 
     .hero-title {
@@ -583,29 +1051,37 @@
       font-size: clamp(1.7rem, 3.2vw, 2.45rem);
       font-weight: 700;
       line-height: 1.12;
-      color: var(--text-primary);
-      text-shadow: 0 2px 14px rgba(255, 255, 255, 0.55);
+      color: #0b1120;
+      text-shadow: 0 2px 16px rgba(255, 255, 255, 0.85);
     }
 
     .hero-word {
       margin-top: 6px;
-      font-size: 0.94rem;
-      color: var(--text-secondary);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #0f172a;
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.8);
     }
 
     .hero-word strong {
       font-family: var(--font-serif);
       font-style: italic;
-      color: var(--accent);
+      color: #1d4ed8;
       font-weight: 700;
     }
 
-    .mountain-hero.dark-sky .date-kicker { color: #c7d2fe; }
+    .mountain-hero.dark-sky .date-kicker {
+      color: #fde68a;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    }
     .mountain-hero.dark-sky .hero-title {
       color: #ffffff;
       text-shadow: 0 3px 18px rgba(15, 23, 42, 0.45);
     }
-    .mountain-hero.dark-sky .hero-word { color: rgba(241, 245, 249, 0.92); }
+    .mountain-hero.dark-sky .hero-word {
+      color: #f8fafc;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+    }
     .mountain-hero.dark-sky .hero-word strong { color: #fde68a; }
 
     /* Gamification Badges (Streak + Points + Level) */
@@ -795,12 +1271,18 @@
     .climber-bob { animation: climberBob 2.2s ease-in-out infinite; }
     .flag-cloth { transform-box: fill-box; transform-origin: left center; animation: flagWave 2.4s ease-in-out infinite; }
 
-    /* Grids */
+    /* Grids — Equal-height aligned cards (barabar alignment) */
     .today-grid {
       display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
+      grid-template-columns: 1.2fr 1fr;
       gap: 18px;
-      align-items: start;
+      align-items: stretch;
+    }
+
+    .todo-main-card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
     }
 
     .stack {
@@ -811,7 +1293,7 @@
 
     /* Buttons & Inputs */
     .btn-primary {
-      background: var(--accent);
+      background: var(--accent-grad);
       color: #ffffff;
       padding: 10px 16px;
       border-radius: var(--radius-sm);
@@ -833,16 +1315,17 @@
 
     .btn-secondary {
       background: var(--accent-soft);
-      color: var(--accent);
+      color: var(--accent-soft-text);
+      border: 1px solid var(--accent-soft-border);
       padding: 8px 13px;
       border-radius: var(--radius-sm);
       font-size: 0.84rem;
-      font-weight: 600;
-      transition: background 0.15s ease, transform 0.12s ease;
+      font-weight: 700;
+      transition: filter 0.15s ease, transform 0.12s ease;
     }
 
     .btn-secondary:hover {
-      background: #e0e7ff;
+      filter: brightness(0.95);
       transform: translateY(-1px);
     }
 
@@ -904,17 +1387,18 @@
       padding: 5px 12px;
       border-radius: 999px;
       font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      background: rgba(255, 255, 255, 0.75);
-      border: 1px solid var(--border-subtle);
+      font-weight: 700;
+      color: #1e293b;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
       transition: all 0.16s ease;
     }
 
     .pill-btn.active {
-      background: var(--accent);
+      background: var(--accent-grad);
       color: #ffffff;
-      border-color: var(--accent);
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
     }
 
     .item-list {
@@ -925,7 +1409,9 @@
 
     /* Independent internal scroll strictly for Today's Study & To-Do List */
     #todoList {
-      max-height: 460px;
+      flex: 1;
+      min-height: 320px;
+      max-height: 620px;
       overflow-y: auto;
       overflow-x: hidden;
       padding-right: 4px;
@@ -1054,7 +1540,7 @@
       width: 25px;
       height: 25px;
       border-radius: 50%;
-      border: 2px solid #a5b4fc;
+      border: 2px solid var(--accent);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1091,12 +1577,14 @@
 
     .subject-badge {
       display: inline-block;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 2px 9px;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      background: var(--accent-grad);
+      padding: 3px 11px;
       border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
     }
 
     .todo-title {
@@ -1108,8 +1596,8 @@
 
     .todo-item.done .todo-title {
       text-decoration: none;
-      color: #15803d;
-      font-weight: 600;
+      color: #047857;
+      font-weight: 700;
     }
 
     /* Swipe-to-reveal chapter wrapper & seamlessly merged actions (Page Pill -> Edit Circle -> Delete Circle) */
@@ -1123,8 +1611,8 @@
     }
 
     .todo-swipe-wrap.done-wrap {
-      background: linear-gradient(90deg, #dcfce7 0%, #d1fae5 100%);
-      border-color: rgba(22, 163, 74, 0.32);
+      background: linear-gradient(90deg, #d1fae5 0%, #a7f3d0 100%);
+      border-color: rgba(16, 185, 129, 0.45);
     }
 
     .todo-swipe-actions {
@@ -1227,7 +1715,7 @@
     }
 
     .todo-swipe-wrap.done-wrap .todo-item {
-      background: #dcfce7;
+      background: #ecfdf5;
     }
 
     .todo-swipe-wrap.open .todo-item {
@@ -1306,8 +1794,8 @@
 
     /* Grouped Subject Card inside Today's Study List */
     .subject-group {
-      background: rgba(255, 255, 255, 0.48);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
       border-radius: 16px;
       padding: 12px;
       display: flex;
@@ -1384,7 +1872,7 @@
       align-items: center;
       gap: 12px;
       padding: 12px 14px;
-      background: rgba(255, 255, 255, 0.72);
+      background: #ffffff;
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
       transition: transform 0.16s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
@@ -1396,9 +1884,9 @@
     }
 
     .habit-item.done {
-      border-color: rgba(79, 70, 229, 0.35);
-      background: rgba(238, 242, 255, 0.84);
-      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.1);
+      border-color: var(--accent-soft-border);
+      background: var(--accent-soft);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
     }
 
     .habit-name {
@@ -1517,7 +2005,7 @@
       position: relative;
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #4f46e5, #818cf8, #38bdf8);
+      background: var(--accent-grad);
       transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       overflow: hidden;
     }
@@ -1628,7 +2116,7 @@
       display: grid;
       grid-template-columns: 1.35fr 0.85fr;
       gap: 18px;
-      align-items: start;
+      align-items: stretch;
     }
 
     .cal-nav {
@@ -1683,7 +2171,7 @@
     }
 
     .cal-cell.other-month {
-      opacity: 0.35;
+      opacity: 0.55;
     }
 
     .cal-day-num {
@@ -1978,7 +2466,7 @@
     }
   </style>
 </head>
-<body data-scene="day">
+<body data-scene="day" data-theme="sunset">
   <div class="ambient-orbs" aria-hidden="true">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
@@ -1991,6 +2479,11 @@
       <div class="brand-year" style="font-size: 1.3rem;">2027</div>
       <div class="brand-word" style="font-size: 0.65rem;">Focus</div>
     </div>
+    <button class="mobile-theme-btn" id="mobileThemeBtn" type="button" aria-label="Change theme colour">
+      <span class="mobile-theme-swatch" aria-hidden="true"></span>
+      <span id="mobileThemeName">Sunset Coral</span>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
   </header>
 
   <div class="app-shell">
@@ -2026,6 +2519,15 @@
       </div>
 
 
+      <div class="theme-dock">
+        <div class="theme-dock-head">
+          <div class="theme-dock-label">Theme</div>
+          <button class="theme-gallery-trigger" id="desktopThemeGalleryBtn" type="button" title="Browse all 15 themes">
+            <span id="desktopThemeName">Sunset Coral</span>
+          </button>
+        </div>
+        <div class="theme-swatches" id="themeSwatches"></div>
+      </div>
     </aside>
 
     <!-- Main Workspace -->
@@ -2224,7 +2726,7 @@
 
         <div class="today-grid">
           <!-- Left: Subject & Chapter To-Do List -->
-          <div class="card">
+          <div class="card todo-main-card">
             <div class="card-header">
               <div>
                 <h2 class="card-title">Today's Study &amp; To-Do List</h2>
@@ -2239,7 +2741,7 @@
 
             <form class="todo-form" id="todoForm">
               <div class="subject-input-wrap">
-                <input class="input-field" id="todoSubjectInput" type="text" placeholder="Subject (optional)" maxlength="40" />
+                <input class="input-field" id="todoSubjectInput" type="text" placeholder="Subject" maxlength="40" />
                 <button class="subject-clear-btn" id="clearSubjectBtn" type="button" title="Clear subject" aria-label="Clear subject">&#10005;</button>
               </div>
               <input class="input-field" id="todoTextInput" type="text" placeholder="Chapter ya task likho..." maxlength="140" required />
@@ -2456,12 +2958,12 @@
           sunX: 740, sunY: 112, sunColor: '#fde047', showMoon: false, stars: 0.12, darkSky: false, cabinLight: '#fde68a'
         },
         day: {
-          sky: ['#a5b4fc', '#dbeafe', '#fef9c3'],
-          mtnFar: ['#a5b4fc', '#818cf8'],
-          mtnMid: ['#818cf8', '#6366f1'],
-          mtnMain: ['#6366f1', '#4338ca'],
-          meadow: ['#99c9a6', '#5f9e7a'],
-          sunX: 775, sunY: 66, sunColor: '#fef08a', showMoon: false, stars: 0, darkSky: false, cabinLight: '#fef3c7'
+          sky: ['#bfdbfe', '#e0f2fe', '#ffedd5'],
+          mtnFar: ['#93c5fd', '#60a5fa'],
+          mtnMid: ['#3b82f6', '#2563eb'],
+          mtnMain: ['#1d4ed8', '#1e3a8a'],
+          meadow: ['#34d399', '#059669'],
+          sunX: 775, sunY: 66, sunColor: '#fde047', showMoon: false, stars: 0, darkSky: false, cabinLight: '#fef3c7'
         },
         evening: {
           sky: ['#9333ea', '#f472b6', '#fdba74'],
@@ -2482,9 +2984,9 @@
         night: {
           sky: ['#0f172a', '#1e1b4b', '#312e81'],
           mtnFar: ['#334155', '#1e293b'],
-          mtnMid: ['#1e293b', '#1e1b4b'],
-          mtnMain: ['#312e81', '#0f172a'],
-          meadow: ['#2c4442', '#1a2e2e'],
+          mtnMid: ['#1e3a8a', '#1e1b4b'],
+          mtnMain: ['#1e1b4b', '#0f172a'],
+          meadow: ['#1e3a3a', '#0f2929'],
           sunX: 780, sunY: 68, sunColor: '#fef9c3', showMoon: true, stars: 1, darkSky: true, cabinLight: '#facc15'
         }
       };
@@ -2582,6 +3084,7 @@
           ],
           calendarPlans: {},
           sceneMode: 'auto',
+          theme: 'sunset',
           soundEnabled: true
         };
       }
@@ -2602,6 +3105,7 @@
             goals: Array.isArray(parsed.goals) ? parsed.goals : def.goals,
             calendarPlans: parsed.calendarPlans && typeof parsed.calendarPlans === 'object' ? parsed.calendarPlans : {},
             sceneMode: parsed.sceneMode || 'auto',
+            theme: parsed.theme || 'sunset',
             soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true
           };
         } catch (err) {
@@ -2809,8 +3313,113 @@
           .replace(/'/g, '&#39;');
       }
 
+      function naturalAsc(a, b) {
+        return String(a || '').trim().localeCompare(String(b || '').trim(), 'en', {
+          numeric: true,
+          sensitivity: 'base'
+        });
+      }
+
       /* Mountain Scene, Climber & Gamification */
+      const THEME_CATALOG = [
+        { id: 'sunset', name: 'Sunset Coral', tag: 'Warm & Vibrant', grad: 'linear-gradient(135deg,#ea580c,#e11d48)' },
+        { id: 'forest', name: 'Forest Emerald', tag: 'Fresh & Calm', grad: 'linear-gradient(135deg,#059669,#0d9488)' },
+        { id: 'berry', name: 'Rose Berry', tag: 'Bold & Lively', grad: 'linear-gradient(135deg,#c026d3,#e11d48)' },
+        { id: 'ocean', name: 'Royal Ocean', tag: 'Deep Focus', grad: 'linear-gradient(135deg,#2563eb,#4f46e5)' },
+        { id: 'amber', name: 'Golden Marigold', tag: 'Sunny & Energetic', grad: 'linear-gradient(135deg,#d97706,#c2410c)' },
+        { id: 'ruby', name: 'Crimson Ruby', tag: 'Power & Drive', grad: 'linear-gradient(135deg,#dc2626,#be123c)' },
+        { id: 'teal', name: 'Tropical Lagoon', tag: 'Cool & Crisp', grad: 'linear-gradient(135deg,#0891b2,#0f766e)' },
+        { id: 'violet', name: 'Electric Violet', tag: 'Creative Spark', grad: 'linear-gradient(135deg,#7c3aed,#4f46e5)' },
+        { id: 'sakura', name: 'Sakura Blossom', tag: 'Soft & Bright', grad: 'linear-gradient(135deg,#db2777,#f43f5e)' },
+        { id: 'matcha', name: 'Matcha Lime', tag: 'Botanical Green', grad: 'linear-gradient(135deg,#65a30d,#059669)' },
+        { id: 'cobalt', name: 'Sapphire Sky', tag: 'Clear & Airy', grad: 'linear-gradient(135deg,#0284c7,#2563eb)' },
+        { id: 'terracotta', name: 'Warm Terracotta', tag: 'Earthy Classic', grad: 'linear-gradient(135deg,#c2410c,#9a3412)' },
+        { id: 'plum', name: 'Royal Plum', tag: 'Rich & Regal', grad: 'linear-gradient(135deg,#9333ea,#be185d)' },
+        { id: 'peacock', name: 'Peacock Jade', tag: 'Jewel Contrast', grad: 'linear-gradient(135deg,#0d9488,#2563eb)' },
+        { id: 'midnight', name: 'Midnight Slate', tag: 'Minimalist Ink', grad: 'linear-gradient(135deg,#1e293b,#475569)' }
+      ];
+
+      function selectTheme(themeId) {
+        const valid = THEME_CATALOG.some((t) => t.id === themeId) ? themeId : 'sunset';
+        state.theme = valid;
+        playSoftClick();
+        saveState();
+        applyTheme();
+      }
+
+      function renderThemeSwatches() {
+        const host = document.getElementById('themeSwatches');
+        if (!host) return;
+        host.innerHTML = THEME_CATALOG.map((t) => `
+          <button class="theme-dot${(state.theme || 'sunset') === t.id ? ' active' : ''}" data-theme="${t.id}" style="background:${t.grad}" type="button" title="${t.name}" aria-label="${t.name} theme"></button>
+        `).join('');
+        host.querySelectorAll('.theme-dot').forEach((btn) => {
+          btn.addEventListener('click', () => selectTheme(btn.dataset.theme));
+        });
+      }
+
+      function openThemeGalleryModal() {
+        const activeId = state.theme || 'sunset';
+        const gridHtml = `
+          <div class="theme-gallery-grid" id="themeGalleryGrid">
+            ${THEME_CATALOG.map((t) => `
+              <button class="theme-option-card${activeId === t.id ? ' active' : ''}" data-theme="${t.id}" type="button">
+                <span class="theme-option-swatch" style="background:${t.grad}" aria-hidden="true"></span>
+                <span class="theme-option-meta">
+                  <div class="theme-option-name">${t.name}</div>
+                  <div class="theme-option-tag">${t.tag}</div>
+                </span>
+                <span class="theme-option-check" aria-hidden="true">✓</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+        openModal({
+          title: 'Choose Your Theme (15 Colours)',
+          bodyHtml: gridHtml,
+          actions: [
+            { label: 'Done', className: 'btn-primary', onClick: closeModal }
+          ]
+        });
+        const grid = document.getElementById('themeGalleryGrid');
+        if (grid) {
+          grid.querySelectorAll('.theme-option-card').forEach((card) => {
+            card.addEventListener('click', () => {
+              selectTheme(card.dataset.theme);
+              grid.querySelectorAll('.theme-option-card').forEach((c) => {
+                c.classList.toggle('active', c.dataset.theme === state.theme);
+              });
+            });
+          });
+        }
+      }
+
+      function applyTheme() {
+        const current = THEME_CATALOG.find((t) => t.id === state.theme) || THEME_CATALOG[0];
+        const theme = current.id;
+        document.body.setAttribute('data-theme', theme);
+        document.querySelectorAll('.theme-dot').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        const dName = document.getElementById('desktopThemeName');
+        if (dName) dName.textContent = current.name;
+        const mName = document.getElementById('mobileThemeName');
+        if (mName) mName.textContent = current.name;
+      }
+
+      renderThemeSwatches();
+
+      const desktopThemeGalleryBtn = document.getElementById('desktopThemeGalleryBtn');
+      if (desktopThemeGalleryBtn) {
+        desktopThemeGalleryBtn.addEventListener('click', openThemeGalleryModal);
+      }
+      const mobileThemeBtn = document.getElementById('mobileThemeBtn');
+      if (mobileThemeBtn) {
+        mobileThemeBtn.addEventListener('click', openThemeGalleryModal);
+      }
+
       function applyScene() {
+        applyTheme();
         const resolved = state.sceneMode === 'auto' ? getAutoSceneName() : state.sceneMode;
         const sc = SCENES[resolved] || SCENES.day;
 
@@ -3087,11 +3696,14 @@
         if (!text) return;
 
         if (!state.todos[activeDate]) state.todos[activeDate] = [];
+        const nowTs = Date.now();
         state.todos[activeDate].push({
           id: uid('t'),
           subject,
           text,
-          done: false
+          done: false,
+          createdAt: nowTs,
+          updatedAt: nowTs
         });
         textInput.value = '';
         textInput.focus();
@@ -3122,7 +3734,7 @@
           return;
         }
 
-        // Group tasks by Subject (preserving order of first appearance)
+        // Group tasks by Subject and sort Subjects + Chapters in natural ascending order (1, 2, 10 / A-Z)
         const groups = [];
         const groupMap = new Map();
         filtered.forEach((item) => {
@@ -3134,6 +3746,15 @@
             groups.push(g);
           }
           groupMap.get(key).items.push(item);
+        });
+
+        // Keep Subjects in natural edit/add order and sort chapters ascending by edit timestamp (oldest -> latest edited)
+        groups.forEach((g) => {
+          g.items.sort((a, b) => {
+            const ta = a.updatedAt || a.createdAt || 0;
+            const tb = b.updatedAt || b.createdAt || 0;
+            return ta - tb;
+          });
         });
 
         const renderRow = (item) => {
@@ -3201,11 +3822,14 @@
         if (!text) return;
 
         if (!state.todos[activeDate]) state.todos[activeDate] = [];
+        const nowTs = Date.now();
         state.todos[activeDate].push({
           id: uid('t'),
           subject,
           text,
-          done: false
+          done: false,
+          createdAt: nowTs,
+          updatedAt: nowTs
         });
         playSoftClick();
         saveState();
@@ -3404,6 +4028,7 @@
                 className: 'btn-primary',
                 onClick: () => {
                   item.pageNo = document.getElementById('editTodoPageNo').value.trim();
+                  item.updatedAt = Date.now();
                   saveState();
                   renderTodos();
                   closeModal();
@@ -3465,6 +4090,7 @@
                   item.subject = newSubj;
                   item.text = newText;
                   item.pageNo = newPage;
+                  item.updatedAt = Date.now();
                   saveState();
                   renderTodos();
                   closeModal();
@@ -4067,7 +4693,9 @@
                 subject: (t.subject || '').trim(),
                 text: t.text || '',
                 pageNo: (t.pageNo || '').trim(),
-                completedDate: t.completedDate || dateKey
+                completedDate: t.completedDate || dateKey,
+                createdAt: t.createdAt || 0,
+                updatedAt: t.updatedAt || t.createdAt || 0
               });
             }
           });
@@ -4089,6 +4717,9 @@
         });
 
         const subjects = Array.from(subjectMap.values());
+        subjects.forEach((s) => {
+          s.items.sort((a, b) => (a.updatedAt || a.createdAt || 0) - (b.updatedAt || b.createdAt || 0));
+        });
         if (completedSubjectFilter !== 'all' && !subjectMap.has(completedSubjectFilter)) {
           completedSubjectFilter = 'all';
         }
