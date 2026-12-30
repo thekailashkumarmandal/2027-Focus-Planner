@@ -372,6 +372,41 @@
       transition: background 0.5s ease;
     }
 
+    /* Time-of-day atmosphere layer — blends with any of the 15 chosen themes */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition: background 0.6s ease, opacity 0.6s ease;
+    }
+
+    body[data-scene="dawn"]::before {
+      opacity: 1;
+      background: linear-gradient(180deg, rgba(251, 207, 232, 0.28) 0%, rgba(254, 215, 170, 0.22) 100%);
+    }
+
+    body[data-scene="day"]::before {
+      opacity: 0;
+    }
+
+    body[data-scene="evening"]::before {
+      opacity: 1;
+      background: linear-gradient(180deg, rgba(244, 63, 94, 0.20) 0%, rgba(251, 146, 60, 0.26) 100%);
+    }
+
+    body[data-scene="twilight"]::before {
+      opacity: 1;
+      background: linear-gradient(180deg, rgba(49, 46, 129, 0.36) 0%, rgba(99, 102, 241, 0.22) 100%);
+    }
+
+    body[data-scene="night"]::before {
+      opacity: 1;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.62) 0%, rgba(30, 27, 75, 0.50) 100%);
+    }
+
     /* Ambient floating soft orbs */
     .ambient-orbs {
       position: fixed;
@@ -1271,18 +1306,28 @@
     .climber-bob { animation: climberBob 2.2s ease-in-out infinite; }
     .flag-cloth { transform-box: fill-box; transform-origin: left center; animation: flagWave 2.4s ease-in-out infinite; }
 
-    /* Grids — Equal-height aligned cards (barabar alignment) */
+    /* Grids — Symmetric 2x2 equal-height aligned cards (sab cards barabar) */
     .today-grid {
       display: grid;
-      grid-template-columns: 1.2fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 18px;
       align-items: stretch;
+    }
+
+    .today-grid > .card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
     }
 
     .todo-main-card {
       display: flex;
       flex-direction: column;
       height: 100%;
+    }
+
+    .mood-card-eq {
+      justify-content: space-between;
     }
 
     .stack {
@@ -1410,8 +1455,8 @@
     /* Independent internal scroll strictly for Today's Study & To-Do List */
     #todoList {
       flex: 1;
-      min-height: 320px;
-      max-height: 620px;
+      min-height: 220px;
+      max-height: 340px;
       overflow-y: auto;
       overflow-x: hidden;
       padding-right: 4px;
@@ -1441,7 +1486,8 @@
     }
 
     #habitList {
-      max-height: 280px;
+      flex: 1;
+      max-height: 340px;
       overflow-y: auto;
       padding-right: 4px;
       overscroll-behavior: contain;
@@ -1955,7 +2001,8 @@
     /* Journal */
     .journal-box {
       width: 100%;
-      min-height: 118px;
+      flex: 1;
+      min-height: 112px;
       padding: 12px 14px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border-inner);
@@ -2751,46 +2798,43 @@
             <div class="item-list" id="todoList"></div>
           </div>
 
-          <!-- Right: Habits + Mood + Journal -->
-          <div class="stack">
-            <!-- Habits -->
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h2 class="card-title">Daily Habits</h2>
-                  <p class="card-subtitle" id="habitCountText">0 of 4 done</p>
-                </div>
-                <button class="btn-secondary" id="toggleHabitEditBtn" type="button">Edit</button>
+          <!-- Row 1 Right: Daily Habits -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Daily Habits</h2>
+                <p class="card-subtitle" id="habitCountText">0 of 4 done</p>
               </div>
-              <div class="item-list" id="habitList"></div>
-              <form class="habit-add-row" id="habitForm" style="display: none;">
-                <input class="input-field" id="habitInput" type="text" placeholder="Nayi habit add karo..." maxlength="80" required />
-                <button class="btn-primary" type="submit">Add</button>
-              </form>
+              <button class="btn-secondary" id="toggleHabitEditBtn" type="button">Edit</button>
             </div>
+            <div class="item-list" id="habitList"></div>
+            <form class="habit-add-row" id="habitForm" style="display: none;">
+              <input class="input-field" id="habitInput" type="text" placeholder="Nayi habit add karo..." maxlength="80" required />
+              <button class="btn-primary" type="submit">Add</button>
+            </form>
+          </div>
 
-            <!-- Mood Picker -->
-            <div class="card">
-              <div class="card-header" style="margin-bottom: 12px;">
-                <div>
-                  <h2 class="card-title">Today's Mood</h2>
-                  <p class="card-subtitle">Select a mood to colour this day on your Year page</p>
-                </div>
+          <!-- Row 2 Left: Mood Picker -->
+          <div class="card mood-card-eq">
+            <div class="card-header" style="margin-bottom: 12px;">
+              <div>
+                <h2 class="card-title">Today's Mood</h2>
+                <p class="card-subtitle">Select a mood to colour this day on your Year page</p>
               </div>
-              <div class="mood-grid" id="moodGrid"></div>
             </div>
+            <div class="mood-grid" id="moodGrid"></div>
+          </div>
 
-            <!-- Short Journal -->
-            <div class="card">
-              <div class="card-header" style="margin-bottom: 10px;">
-                <div>
-                  <h2 class="card-title">Daily Journal</h2>
-                  <p class="card-subtitle">Aaj ki padhai aur thoughts note karo</p>
-                </div>
-                <button class="btn-ghost-sm" id="clearJournalBtn" type="button" style="flex: 0 0 auto;">Clear</button>
+          <!-- Row 2 Right: Short Journal -->
+          <div class="card">
+            <div class="card-header" style="margin-bottom: 10px;">
+              <div>
+                <h2 class="card-title">Daily Journal</h2>
+                <p class="card-subtitle">Aaj ki padhai aur thoughts note karo</p>
               </div>
-              <textarea class="journal-box" id="journalInput" placeholder="Aaj kya complete hua, kya revise karna hai..."></textarea>
+              <button class="btn-ghost-sm" id="clearJournalBtn" type="button" style="flex: 0 0 auto;">Clear</button>
             </div>
+            <textarea class="journal-box" id="journalInput" placeholder="Aaj kya complete hua, kya revise karna hai..."></textarea>
           </div>
         </div>
       </section>
@@ -3748,13 +3792,19 @@
           groupMap.get(key).items.push(item);
         });
 
-        // Keep Subjects in natural edit/add order and sort chapters ascending by edit timestamp (oldest -> latest edited)
+        // Subject cards: newest edited on top; Chapters inside each subject: ascending order (oldest -> newest)
         groups.forEach((g) => {
           g.items.sort((a, b) => {
             const ta = a.updatedAt || a.createdAt || 0;
             const tb = b.updatedAt || b.createdAt || 0;
             return ta - tb;
           });
+          g.lastEditedAt = g.items.reduce((maxTs, it) => Math.max(maxTs, it.updatedAt || it.createdAt || 0), 0);
+        });
+        groups.sort((a, b) => {
+          if (a.key === '__general__' && b.key !== '__general__') return 1;
+          if (b.key === '__general__' && a.key !== '__general__') return -1;
+          return b.lastEditedAt - a.lastEditedAt;
         });
 
         const renderRow = (item) => {
@@ -4719,6 +4769,12 @@
         const subjects = Array.from(subjectMap.values());
         subjects.forEach((s) => {
           s.items.sort((a, b) => (a.updatedAt || a.createdAt || 0) - (b.updatedAt || b.createdAt || 0));
+          s.lastEditedAt = s.items.reduce((maxTs, it) => Math.max(maxTs, it.updatedAt || it.createdAt || 0), 0);
+        });
+        subjects.sort((a, b) => {
+          if (a.key === '__general__' && b.key !== '__general__') return 1;
+          if (b.key === '__general__' && a.key !== '__general__') return -1;
+          return b.lastEditedAt - a.lastEditedAt;
         });
         if (completedSubjectFilter !== 'all' && !subjectMap.has(completedSubjectFilter)) {
           completedSubjectFilter = 'all';
