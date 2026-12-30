@@ -947,8 +947,81 @@
       border-radius: 999px;
     }
 
-    #todoList::-webkit-scrollbar-thumb:hover {
+    #todoList::-webkit-scrollbar-thumb:hover,
+    #habitList::-webkit-scrollbar-thumb:hover,
+    #calPlanList::-webkit-scrollbar-thumb:hover,
+    .completed-items-scroll::-webkit-scrollbar-thumb:hover {
       background: rgba(79, 70, 229, 0.44);
+    }
+
+    #habitList {
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 4px;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(79, 70, 229, 0.28) transparent;
+    }
+
+    #calPlanList,
+    .completed-items-scroll {
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(79, 70, 229, 0.28) transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #habitList::-webkit-scrollbar,
+    #calPlanList::-webkit-scrollbar,
+    .completed-items-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    #habitList::-webkit-scrollbar-thumb,
+    #calPlanList::-webkit-scrollbar-thumb,
+    .completed-items-scroll::-webkit-scrollbar-thumb {
+      background: rgba(79, 70, 229, 0.24);
+      border-radius: 999px;
+    }
+
+    /* Subject input with 1-tap clear button */
+    .subject-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .subject-input-wrap .input-field {
+      padding-right: 28px;
+    }
+
+    .subject-clear-btn {
+      position: absolute;
+      right: 7px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(79, 70, 229, 0.12);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.14s ease;
+    }
+
+    .subject-clear-btn.visible {
+      display: inline-flex;
+    }
+
+    .subject-clear-btn:hover {
+      background: rgba(79, 70, 229, 0.22);
     }
 
     .todo-item {
@@ -2165,7 +2238,10 @@
             </div>
 
             <form class="todo-form" id="todoForm">
-              <input class="input-field" id="todoSubjectInput" type="text" placeholder="Subject (optional)" maxlength="40" />
+              <div class="subject-input-wrap">
+                <input class="input-field" id="todoSubjectInput" type="text" placeholder="Subject (optional)" maxlength="40" />
+                <button class="subject-clear-btn" id="clearSubjectBtn" type="button" title="Clear subject" aria-label="Clear subject">&#10005;</button>
+              </div>
               <input class="input-field" id="todoTextInput" type="text" placeholder="Chapter ya task likho..." maxlength="140" required />
               <button class="btn-primary" type="submit">Add</button>
             </form>
@@ -2940,8 +3016,13 @@
       });
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) {
+        if (!modalBackdrop.classList.contains('open')) return;
+        if (e.key === 'Escape') {
           closeModal();
+        } else if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+          e.preventDefault();
+          const primaryBtn = modalActions.querySelector('.btn-primary');
+          if (primaryBtn) primaryBtn.click();
         }
       });
 
@@ -2981,6 +3062,19 @@
           p.classList.toggle('active', p.dataset.filter === todoFilter);
         });
         renderTodos();
+      });
+
+      // 1-tap clear button for Subject input
+      const todoSubjInputEl = document.getElementById('todoSubjectInput');
+      const clearSubjBtnEl = document.getElementById('clearSubjectBtn');
+      function syncSubjectClearBtn() {
+        clearSubjBtnEl.classList.toggle('visible', todoSubjInputEl.value.trim().length > 0);
+      }
+      todoSubjInputEl.addEventListener('input', syncSubjectClearBtn);
+      clearSubjBtnEl.addEventListener('click', () => {
+        todoSubjInputEl.value = '';
+        syncSubjectClearBtn();
+        todoSubjInputEl.focus();
       });
 
       // Add Todo (keeps Subject filled so you can add multiple chapters without re-typing!)
@@ -3139,6 +3233,12 @@
           }
         });
       }
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.todo-swipe-wrap')) {
+          closeAllSwipes(null);
+        }
+      });
 
       // Touch swipe support for mobile/tablet
       let swipeStartX = 0;
@@ -4025,17 +4125,19 @@
               <span class="subject-badge">${escapeHtml(g.label)}</span>
               <span class="subject-group-count">${g.items.length} completed</span>
             </div>
-            ${g.items.map((item) => `
-              <div class="completed-row">
-                <span class="completed-tick-dot">&#10003;</span>
-                <div class="todo-text-wrap">
-                  <div class="todo-title" style="color:#15803d;font-weight:600;">
-                    ${escapeHtml(item.text)}${item.pageNo ? `<span class="page-no-badge">Pg. ${escapeHtml(item.pageNo)}</span>` : ''}
+            <div class="completed-items-scroll">
+              ${g.items.map((item) => `
+                <div class="completed-row" data-id="${item.id}">
+                  <button class="completed-tick-dot" data-action="undo-complete" type="button" title="Move back to pending" aria-label="Mark as pending">&#10003;</button>
+                  <div class="todo-text-wrap">
+                    <div class="todo-title" style="color:#15803d;font-weight:600;">
+                      ${escapeHtml(item.text)}${item.pageNo ? `<span class="page-no-badge">Pg. ${escapeHtml(item.pageNo)}</span>` : ''}
+                    </div>
+                    <div class="completed-date-badge">Completed: ${escapeHtml(formatShortDate(item.completedDate))}</div>
                   </div>
-                  <div class="completed-date-badge">Completed: ${escapeHtml(formatShortDate(item.completedDate))}</div>
                 </div>
-              </div>
-            `).join('')}
+              `).join('')}
+            </div>
           </div>
         `).join('');
       }
@@ -4046,6 +4148,26 @@
         completedSubjectFilter = btn.dataset.subj;
         playSoftClick();
         renderCompleted();
+      });
+
+      document.getElementById('completedGroupsGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action="undo-complete"]');
+        if (!btn) return;
+        const row = btn.closest('.completed-row');
+        if (!row) return;
+        const id = row.dataset.id;
+        Object.values(state.todos).forEach((list) => {
+          if (!Array.isArray(list)) return;
+          const found = list.find((t) => t.id === id);
+          if (found) {
+            found.done = false;
+            delete found.completedDate;
+          }
+        });
+        playSoftClick();
+        saveState();
+        renderAll();
+        showToast('Moved back to pending');
       });
 
       function renderAll() {
