@@ -776,11 +776,6 @@
       gap: 8px;
     }
 
-    .backup-row {
-      display: flex;
-      gap: 6px;
-    }
-
     .btn-ghost-sm {
       flex: 1;
       padding: 8px 10px;
@@ -3152,25 +3147,30 @@
         };
       }
 
+      function normalizeState(parsed) {
+        const def = createDefaultState();
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return def;
+        const isPlainObj = (v) => Boolean(v && typeof v === 'object' && !Array.isArray(v));
+        return {
+          profile: isPlainObj(parsed.profile) ? parsed.profile : def.profile,
+          habits: Array.isArray(parsed.habits) ? parsed.habits : def.habits,
+          habitChecks: isPlainObj(parsed.habitChecks) ? parsed.habitChecks : {},
+          todos: isPlainObj(parsed.todos) ? parsed.todos : {},
+          moods: isPlainObj(parsed.moods) ? parsed.moods : {},
+          journals: isPlainObj(parsed.journals) ? parsed.journals : {},
+          goals: Array.isArray(parsed.goals) ? parsed.goals : def.goals,
+          calendarPlans: isPlainObj(parsed.calendarPlans) ? parsed.calendarPlans : {},
+          sceneMode: typeof parsed.sceneMode === 'string' && parsed.sceneMode ? parsed.sceneMode : 'auto',
+          theme: typeof parsed.theme === 'string' && parsed.theme ? parsed.theme : 'sunset',
+          soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true
+        };
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return createDefaultState();
-          const parsed = JSON.parse(raw);
-          const def = createDefaultState();
-          return {
-            profile: parsed.profile || def.profile,
-            habits: Array.isArray(parsed.habits) ? parsed.habits : def.habits,
-            habitChecks: parsed.habitChecks && typeof parsed.habitChecks === 'object' ? parsed.habitChecks : {},
-            todos: parsed.todos && typeof parsed.todos === 'object' ? parsed.todos : {},
-            moods: parsed.moods && typeof parsed.moods === 'object' ? parsed.moods : {},
-            journals: parsed.journals && typeof parsed.journals === 'object' ? parsed.journals : {},
-            goals: Array.isArray(parsed.goals) ? parsed.goals : def.goals,
-            calendarPlans: parsed.calendarPlans && typeof parsed.calendarPlans === 'object' ? parsed.calendarPlans : {},
-            sceneMode: parsed.sceneMode || 'auto',
-            theme: parsed.theme || 'sunset',
-            soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true
-          };
+          return normalizeState(JSON.parse(raw));
         } catch (err) {
           return createDefaultState();
         }
@@ -3229,7 +3229,7 @@
             const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
             req.onsuccess = () => {
               if (req.result && typeof req.result === 'object') {
-                state = { ...createDefaultState(), ...req.result };
+                state = normalizeState(req.result);
                 try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
                 carryForwardPendingTodos();
                 renderAll();
@@ -3250,9 +3250,24 @@
         saveToIDB(state);
       }
 
+      let lastKnownTodayISO = getTodayISO();
       window.addEventListener('beforeunload', () => saveState());
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') saveState();
+        if (document.visibilityState === 'hidden') {
+          saveState();
+        } else if (document.visibilityState === 'visible') {
+          const nowToday = getTodayISO();
+          if (nowToday !== lastKnownTodayISO) {
+            const wasOnOldToday = activeDate === lastKnownTodayISO;
+            lastKnownTodayISO = nowToday;
+            carryForwardPendingTodos();
+            if (wasOnOldToday) activeDate = nowToday;
+            applyScene();
+            renderAll();
+          } else {
+            applyScene();
+          }
+        }
       });
 
       let toastTimer = null;
@@ -3402,6 +3417,7 @@
         Object.keys(state.todos).forEach((d) => {
           if (Array.isArray(state.todos[d])) {
             state.todos[d] = state.todos[d].filter((t) => t.id !== id);
+            if (state.todos[d].length === 0) delete state.todos[d];
           }
         });
       }
@@ -3852,7 +3868,7 @@
           return;
         }
 
-        // Group tasks by Subject and sort Subjects + Chapters in natural ascending order (1, 2, 10 / A-Z)
+        // Group tasks by Subject (newest-edited Subject card on top; chapters inside stay in ascending createdAt order)
         const groups = [];
         const groupMap = new Map();
         filtered.forEach((item) => {
@@ -3866,13 +3882,9 @@
           groupMap.get(key).items.push(item);
         });
 
-        // Subject cards: newest edited on top; Chapters inside each subject: ascending order (oldest -> newest)
+        // Subject cards: newest edited on top; Chapters inside each subject: ascending createdAt order
         groups.forEach((g) => {
-          g.items.sort((a, b) => {
-            const ta = a.updatedAt || a.createdAt || 0;
-            const tb = b.updatedAt || b.createdAt || 0;
-            return ta - tb;
-          });
+          g.items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
           g.lastEditedAt = g.items.reduce((maxTs, it) => Math.max(maxTs, it.updatedAt || it.createdAt || 0), 0);
         });
         groups.sort((a, b) => {
@@ -4842,7 +4854,7 @@
 
         const subjects = Array.from(subjectMap.values());
         subjects.forEach((s) => {
-          s.items.sort((a, b) => (a.updatedAt || a.createdAt || 0) - (b.updatedAt || b.createdAt || 0));
+          s.items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
           s.lastEditedAt = s.items.reduce((maxTs, it) => Math.max(maxTs, it.updatedAt || it.createdAt || 0), 0);
         });
         subjects.sort((a, b) => {
